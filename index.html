@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skatter | Register</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1 class="text-gradient">Skatter</h1>
+            <p>Your portal to SRMIST events</p>
+            
+            <div class="tabs">
+                <div class="tab active" id="tab-participant" onclick="switchTab('participant')">Participant</div>
+                <div class="tab" id="tab-host" onclick="switchTab('host')">Host</div>
+            </div>
+
+            <form id="participant-form" action="/onboarding">
+                <input type="text" class="input-field" placeholder="Full Name" required>
+                <input type="text" class="input-field" placeholder="Registration Number" required>
+                <input type="number" class="input-field" placeholder="Year of Study" min="1" max="5" required>
+                <input type="email" class="input-field" placeholder="SRM Email ID" pattern=".+@srmist\.edu\.in" required>
+                <button type="submit" class="btn-primary" style="width: 100%;">Register as Participant</button>
+            </form>
+
+            <form id="host-form" action="/host" style="display: none;">
+                <input type="text" class="input-field" placeholder="Club / Organization Name" required>
+                <input type="email" class="input-field" placeholder="Official Mail ID" required>
+                <input type="password" class="input-field" placeholder="Password" required>
+                <button type="submit" class="btn-primary" style="width: 100%;">Register as Host</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

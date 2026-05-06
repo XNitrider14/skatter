@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skatter | Student Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Specific styles for new views */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .insta-feed {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .insta-post {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .insta-header {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .insta-header .club-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .insta-header .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+        }
+
+        .insta-image {
+            width: 100%;
+            height: 400px;
+            background: var(--bg-tertiary);
+            object-fit: cover;
+        }
+
+        .insta-actions {
+            padding: 16px 16px 8px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .insta-actions i {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .insta-actions i:hover {
+            color: var(--accent-pink);
+        }
+
+        .insta-caption {
+            padding: 0 16px 16px;
+            font-size: 0.875rem;
+        }
+
+        .chat-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            max-width: 80%;
+            width: fit-content;
+        }
+
+        .chat-bubble.sent {
+            background: var(--accent-purple);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bubble.received {
+            background: var(--bg-tertiary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .notification-item {
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-card);
+            margin-bottom: 12px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .notification-item .icon-wrapper {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent-purple);
+            padding: 8px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <h2 class="text-gradient">Skatter</h2>
+            </div>
+            <nav class="nav-links">
+                <div class="nav-item active" onclick="switchMainTab('banners', this)">
+                    <i data-lucide="layout-grid" class="nav-icon"></i> Banners
+                </div>
+                <div class="nav-item" onclick="switchMainTab('search', this)">
+                    <i data-lucide="search" class="nav-icon"></i> Search
+                </div>
+                <div class="nav-item" onclick="switchMainTab('recommendations', this)">
+                    <i data-lucide="compass" class="nav-icon"></i> Recommendations
+                </div>
+                <div class="nav-item" onclick="switchMainTab('messages', this)">
+                    <i data-lucide="message-square" class="nav-icon"></i> Messages
+                </div>
+                <div class="nav-item" onclick="switchMainTab('notifications', this)">
+                    <i data-lucide="bell" class="nav-icon"></i> Notifications
+                </div>
+                <div class="nav-item" onclick="switchMainTab('settings', this)" style="margin-top: auto;">
+                    <i data-lucide="settings" class="nav-icon"></i> Settings
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <div class="page-header">
+                <h1 id="page-title">For You</h1>
+            </div>
+
+            <!-- Banners View -->
+            <div id="view-banners">
+                <div class="tabs" style="max-width: 500px; margin-bottom: 32px;" id="category-tabs">
+                    <div class="tab active" onclick="filterBanners('All', this)">All</div>
+                    <div class="tab" onclick="filterBanners('Hackathon', this)">Hackathons</div>
+                    <div class="tab" onclick="filterBanners('Music', this)">Music</div>
+                    <div class="tab" onclick="filterBanners('Sports', this)">Sports</div>
+                    <div class="tab" onclick="filterBanners('Cultural', this)">Cultural</div>
+                </div>
+
+                <div class="feed-grid" id="events-grid">
+                    <!-- Filled via JS -->
+                </div>
+            </div>
+
+            <!-- Search View -->
+            <div id="view-search" style="display: none;">
+                <input type="text" id="search-bar" class="input-field"
+                    placeholder="Search for events, clubs, or keywords..." oninput="doSearch()">
+
+                <div class="filter-bar">
+                    <select class="filter-select" id="filter-cat" onchange="doSearch()">
+                        <option value="">All Categories</option>
+                        <option value="Hackathon">Hackathon</option>
+                        <option value="Music">Music</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Workshops">Workshops</option>
+                        <option value="Cultural">Cultural</option>
+                    </select>
+                    <select class="filter-select" id="filter-size" onchange="doSearch()">
+                        <option value="">Any Team Size</option>
+                        <option value="Solo">Solo</option>
+                        <option value="2-4 Members">2-4 Members</option>
+                        <option value="5+ Members">5+ Members</option>
+                    </select>
+                    <input type="date" class="filter-select" id="filter-date" onchange="doSearch()">
+                </div>
+
+                <h3 style="margin-bottom: 16px; color: var(--text-secondary);">Search Results</h3>
+                <div class="feed-grid" id="search-results">
+                    <!-- Filled via JS -->
+                </div>
+            </div>
+
+            <!-- Recommendations View -->
+            <div id="view-recommendations" style="display: none;">
+                <div class="insta-feed" id="recomm-feed">
+                    <!-- Filled via JS -->
+                </div>
+            </div>
+
+            <!-- Messages View -->
+            <div id="view-messages" style="display: none; height: calc(100vh - 150px);">
+                <div style="display: flex; height: 100%; gap: 24px;">
+                    <div style="width: 300px; background: var(--bg-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border-color); overflow-y: auto;"
+                        id="chat-list">
+                        <!-- Chat List Filled via JS -->
+                    </div>
+                    <div
+                        style="flex: 1; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column;">
+                        <div id="chat-header"
+                            style="padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 600;">
+                            Select a host to chat with</div>
+                        <div id="chat-messages"
+                            style="flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <!-- Messages -->
+                        </div>
+                        <div style="padding: 16px; border-top: 1px solid var(--border-color); display: flex; gap: 8px;">
+                            <input type="text" id="chat-input" class="input-field" style="margin: 0; flex: 1;"
+                                placeholder="Type a message..." disabled>
+                            <button class="btn-primary" id="chat-send" disabled onclick="sendMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications View -->
+            <div id="view-notifications" style="display: none; max-width: 600px;">
+                <div id="notif-list">
+                    <!-- Filled via JS -->
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-settings" style="display: none; color: var(--text-secondary);">
+                <p id="placeholder-text">Manage your profile and app preferences here.</p>
+                <button class="btn-outline" id="logout-btn" style="margin-top: 16px;"
+                    onclick="localStorage.removeItem('skatter_current_user'); window.location.href='index.html'">Log
+                    Out</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        lucide.createIcons();
+
+        let currentFilter = 'All';
+        const currentUser = JSON.parse(localStorage.getItem('skatter_current_user') || '{}');
+        let activeChatHost = null;
+
+        function switchMainTab(tabName, element) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            const views = ['banners', 'search', 'recommendations', 'messages', 'notifications', 'settings'];
+            views.forEach(v => document.getElementById('view-' + v).style.display = 'none');
+
+            const header = document.getElementById('page-title');
+            document.getElementById('view-' + tabName).style.display = 'block';
+
+            if (tabName === 'banners') {
+                header.innerText = 'For You';
+                loadEvents();
+            } else if (tabName === 'search') {
+                header.innerText = 'Search Events';
+                doSearch();
+            } else if (tabName === 'recommendations') {
+                header.innerText = 'Recommendations';
+                loadRecommendations();
+            } else if (tabName === 'messages') {
+                header.innerText = 'Messages';
+                loadChatList();
+            } else if (tabName === 'notifications') {
+                header.innerText = 'Notifications';
+                loadNotifications();
+            } else if (tabName === 'settings') {
+                header.innerText = 'Settings';
+            }
+        }
+
+        /* --- BANNERS --- */
+        function filterBanners(category, element) {
+            document.querySelectorAll('#category-tabs .tab').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            currentFilter = category;
+            loadEvents();
+        }
+
+        function loadEvents() {
+            const grid = document.getElementById('events-grid');
+            grid.innerHTML = '';
+
+            let events = JSON.parse(localStorage.getItem('skatter_events') || '[]');
+            if (currentFilter !== 'All') {
+                events = events.filter(ev => ev.category === currentFilter);
+            }
+
+            if (events.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1 / -1;">No events available in this category. Be the first host to create one!</p>';
+                return;
+            }
+
+            events.reverse().forEach(ev => {
+                const bgStyle = ev.image ? `background-image: url('${ev.image}'); background-size: cover; background-position: center;` : `background: linear-gradient(135deg, #8b5cf6, #3b82f6);`;
+                grid.innerHTML += createEventCardHtml(ev, bgStyle);
+            });
+            lucide.createIcons();
+        }
+
+        /* --- SEARCH --- */
+        function doSearch() {
+            const query = document.getElementById('search-bar').value.toLowerCase();
+            const cat = document.getElementById('filter-cat').value;
+            const size = document.getElementById('filter-size').value;
+            const date = document.getElementById('filter-date').value;
+
+            const grid = document.getElementById('search-results');
+            grid.innerHTML = '';
+
+            let events = JSON.parse(localStorage.getItem('skatter_events') || '[]');
+
+            events = events.filter(ev => {
+                const matchQuery = ev.name.toLowerCase().includes(query) || ev.hostName.toLowerCase().includes(query);
+                const matchCat = cat === "" || ev.category === cat;
+                const matchSize = size === "" || ev.teamSize === size;
+                const matchDate = date === "" || ev.date === date;
+                return matchQuery && matchCat && matchSize && matchDate;
+            });
+
+            if (events.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1 / -1;">No results found.</p>';
+                return;
+            }
+
+            events.forEach(ev => {
+                const bgStyle = ev.image ? `background-image: url('${ev.image}'); background-size: cover; background-position: center;` : `background: linear-gradient(135deg, #8b5cf6, #3b82f6);`;
+                grid.innerHTML += createEventCardHtml(ev, bgStyle);
+            });
+            lucide.createIcons();
+        }
+
+        function createEventCardHtml(ev, bgStyle) {
+            return `
+                <div class="event-card">
+                    <div class="event-image" style="${bgStyle}"></div>
+                    <div class="event-details">
+                        <span class="event-tag">${ev.category}</span>
+                        <h3 class="event-title">${ev.name}</h3>
+                        <div class="event-info">
+                            <span><i data-lucide="calendar" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${ev.date}</span>
+                            <span><i data-lucide="map-pin" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${ev.venue}</span>
+                            <span><i data-lucide="users" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${ev.teamSize || 'Solo'}</span>
+                            <span style="color: var(--text-muted); margin-top:4px;">Hosted by: ${ev.hostName}</span>
+                        </div>
+                        <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="registerForEvent('${ev.id}', '${ev.link}', '${ev.name}', '${ev.hostName}')">Register Now</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function registerForEvent(eventId, link, eventName, hostName) {
+            // Push Notification
+            addNotification(`You have shown interest in ${eventName} by ${hostName}!`);
+            window.open(link, '_blank');
+        }
+
+        /* --- RECOMMENDATIONS (INSTA-FEED) --- */
+        function loadRecommendations() {
+            const feed = document.getElementById('recomm-feed');
+            feed.innerHTML = '';
+
+            let events = JSON.parse(localStorage.getItem('skatter_events') || '[]');
+            let posts = JSON.parse(localStorage.getItem('skatter_posts') || '[]');
+            let follows = JSON.parse(localStorage.getItem('skatter_follows_' + currentUser.email) || '[]');
+
+            let combined = [...events, ...posts];
+            combined.sort((a, b) => {
+                let timeA = a.timestamp || parseInt(a.id.replace('post_', ''));
+                let timeB = b.timestamp || parseInt(b.id.replace('post_', ''));
+                return timeB - timeA;
+            });
+
+            if (combined.length === 0) {
+                feed.innerHTML = '<p style="color: var(--text-secondary); text-align:center;">No posts available to recommend.</p>';
+                return;
+            }
+
+            combined.forEach(ev => {
+                const isFollowing = follows.includes(ev.hostName);
+
+                // Format Instagram URL for embed
+                let embedUrl = ev.instaLink || '';
+                if (embedUrl) {
+                    if (embedUrl.endsWith('/')) embedUrl = embedUrl.slice(0, -1);
+                    if (!embedUrl.endsWith('embed')) {
+                        embedUrl += '/embed';
+                    }
+                }
+
+                const instaHtml = embedUrl ?
+                    `<iframe src="${embedUrl}" width="100%" height="480" frameborder="0" scrolling="no" allowtransparency="true" style="background: var(--bg-tertiary);"></iframe>` :
+                    `<div class="insta-image" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6);"></div>`;
+
+                const captionText = ev.caption
+                    ? `<strong>${ev.hostName}</strong> ${ev.caption}`
+                    : `<strong>${ev.hostName}</strong> Check out our latest event: ${ev.name}! Registration is open.`;
+
+                feed.innerHTML += `
+                    <div class="insta-post">
+                        <div class="insta-header">
+                            <div class="club-info">
+                                <div class="avatar"></div>
+                                ${ev.hostName}
+                            </div>
+                            <button class="btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="toggleFollow('${ev.hostName}', this)">
+                                ${isFollowing ? 'Following' : 'Follow'}
+                            </button>
+                        </div>
+                        ${instaHtml}
+                        <div class="insta-actions">
+                            <i data-lucide="heart"></i>
+                            <i data-lucide="message-circle" onclick="openMessageWith('${ev.hostName}')"></i>
+                            <i data-lucide="send"></i>
+                        </div>
+                        <div class="insta-caption">
+                            ${captionText}
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function toggleFollow(hostName, btn) {
+            let follows = JSON.parse(localStorage.getItem('skatter_follows_' + currentUser.email) || '[]');
+            if (follows.includes(hostName)) {
+                follows = follows.filter(h => h !== hostName);
+                btn.innerText = 'Follow';
+            } else {
+                follows.push(hostName);
+                btn.innerText = 'Following';
+                addNotification(`You are now following ${hostName}!`);
+            }
+            localStorage.setItem('skatter_follows_' + currentUser.email, JSON.stringify(follows));
+        }
+
+        /* --- MESSAGES --- */
+        function loadChatList() {
+            const list = document.getElementById('chat-list');
+            list.innerHTML = '';
+
+            // For a participant, show all hosts they can message
+            // Let's gather all unique hosts from events
+            const events = JSON.parse(localStorage.getItem('skatter_events') || '[]');
+            const hosts = [...new Set(events.map(e => e.hostName))];
+
+            if (hosts.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.875rem;">No hosts available to message yet.</p>';
+                return;
+            }
+
+            hosts.forEach(host => {
+                list.innerHTML += `
+                    <div style="padding: 12px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 12px;" onclick="openChat('${host}')">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-tertiary);"></div>
+                        <div style="font-weight: 600;">${host}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function openMessageWith(hostName) {
+            document.querySelectorAll('.nav-item')[3].click(); // Click Messages tab
+            setTimeout(() => openChat(hostName), 100);
+        }
+
+        function openChat(hostName) {
+            activeChatHost = hostName;
+            document.getElementById('chat-header').innerText = `Chat with ${hostName}`;
+            document.getElementById('chat-input').disabled = false;
+            document.getElementById('chat-send').disabled = false;
+            renderMessages();
+        }
+
+        function renderMessages() {
+            if (!activeChatHost) return;
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+
+            const chatId = [currentUser.email, activeChatHost].sort().join('_');
+            const messages = JSON.parse(localStorage.getItem('skatter_chat_' + chatId) || '[]');
+
+            messages.forEach(msg => {
+                const isSentByMe = msg.sender === currentUser.email;
+                container.innerHTML += `
+                    <div class="chat-bubble ${isSentByMe ? 'sent' : 'received'}">
+                        ${msg.text}
+                    </div>
+                `;
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !activeChatHost) return;
+
+            const chatId = [currentUser.email, activeChatHost].sort().join('_');
+            const messages = JSON.parse(localStorage.getItem('skatter_chat_' + chatId) || '[]');
+
+            messages.push({
+                sender: currentUser.email,
+                text: text,
+                timestamp: Date.now()
+            });
+
+            localStorage.setItem('skatter_chat_' + chatId, JSON.stringify(messages));
+            input.value = '';
+            renderMessages();
+        }
+
+        /* --- NOTIFICATIONS --- */
+        function addNotification(text) {
+            const notifs = JSON.parse(localStorage.getItem('skatter_notifs_' + currentUser.email) || '[]');
+            notifs.push({ text: text, time: Date.now() });
+            localStorage.setItem('skatter_notifs_' + currentUser.email, JSON.stringify(notifs));
+        }
+
+        function loadNotifications() {
+            const list = document.getElementById('notif-list');
+            list.innerHTML = '';
+
+            let notifs = JSON.parse(localStorage.getItem('skatter_notifs_' + currentUser.email) || '[]');
+            const follows = JSON.parse(localStorage.getItem('skatter_follows_' + currentUser.email) || '[]');
+            const globalNotifs = JSON.parse(localStorage.getItem('skatter_global_notifications') || '[]');
+
+            // Add global notifications from followed hosts
+            globalNotifs.forEach(gn => {
+                if (follows.includes(gn.hostName)) {
+                    notifs.push({ text: gn.text, time: gn.time });
+                }
+            });
+
+            // Sort descending
+            notifs.sort((a, b) => b.time - a.time);
+
+            if (notifs.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-secondary);">You have no notifications.</p>';
+                return;
+            }
+
+            notifs.forEach(n => {
+                const dateObj = new Date(n.time);
+                list.innerHTML += `
+                    <div class="notification-item">
+                        <div class="icon-wrapper">
+                            <i data-lucide="bell"></i>
+                        </div>
+                        <div>
+                            <p>${n.text}</p>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">${dateObj.toLocaleString()}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // Initial Load
+        loadEvents();
+    </script>
+</body>
+
+</html>

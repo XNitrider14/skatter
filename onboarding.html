@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skatter | Setup Interests</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container" style="align-items: flex-start; padding-top: 100px;">
+        <div class="auth-card" style="max-width: 600px;">
+            <h1 class="text-gradient" style="text-align: left;">What are you into?</h1>
+            <p style="text-align: left;">Select the categories you are interested in to personalize your Skatter feed.</p>
+            
+            <div class="interests-grid" id="interests-container">
+                <!-- Filled via JS -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 16px;">
+                <button class="btn-outline" onclick="window.location.href='student.html'">Skip</button>
+                <button class="btn-primary" onclick="window.location.href='student.html'">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const categories = [
+            "Hackathons", "Ideathons", "Sports", "Music", "Drama", 
+            "Fashion", "Theatre", "Dance", "MUN", "Photography", 
+            "Videography", "Fun", "Elocution", "Writing", "Gaming", 
+            "Workshops", "Tech Talks", "Cultural"
+        ];
+
+        const container = document.getElementById('interests-container');
+        categories.forEach(cat => {
+            const div = document.createElement('div');
+            div.className = 'interest-pill';
+            div.innerText = cat;
+            div.onclick = () => {
+                div.classList.toggle('selected');
+            };
+            container.appendChild(div);
+        });
+    </script>
+</body>
+</html>
